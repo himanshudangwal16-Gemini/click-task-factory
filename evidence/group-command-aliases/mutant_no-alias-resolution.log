@@ -1,0 +1,65 @@
+=== VARIANT: mutant_no-alias-resolution ===
+REWARD: 0.5
+REGRESSION: 179/179 passed (rc=0)
+FEATURE: 2/4 passed (rc=1)
+
+--- REGRESSION OUTPUT ---
+........................................................................ [ 40%]
+........................................................................ [ 80%]
+...................................                                      [100%]
+179 passed in 0.50s
+
+
+--- FEATURE OUTPUT ---
+F..F                                                                     [100%]
+================================== FAILURES ===================================
+_____________________ test_group_command_alias_invocation _____________________
+
+runner = <click.testing.CliRunner object at 0x000001C89CFB34D0>
+
+    def test_group_command_alias_invocation(runner):
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command(aliases=["d", "dep"])
+        @click.argument("env")
+        def deploy(env):
+            """Deploy the app."""
+            click.echo(f"deploy:{env}")
+    
+        for name in ("deploy", "d", "dep"):
+            res = runner.invoke(cli, [name, "prod"])
+>           assert res.exit_code == 0
+E           assert 2 == 0
+E            +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests\test_feature_group_command_aliases.py:18: AssertionError
+__________________________ test_nested_group_aliases __________________________
+
+runner = <click.testing.CliRunner object at 0x000001C89CFD9EE0>
+
+    def test_nested_group_aliases(runner):
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.group(aliases=["db"])
+        def database():
+            pass
+    
+        @database.command(aliases=["m"])
+        def migrate():
+            click.echo("migrated")
+    
+        res = runner.invoke(cli, ["db", "m"])
+>       assert res.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests\test_feature_group_command_aliases.py:77: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_feature_group_command_aliases.py::test_group_command_alias_invocation
+FAILED tests/test_feature_group_command_aliases.py::test_nested_group_aliases
+2 failed, 2 passed in 0.17s
+

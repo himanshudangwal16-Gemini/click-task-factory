@@ -1,0 +1,140 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,8 @@
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
++from .types import DURATION as DURATION
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,13 @@
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -1430,6 +1432,110 @@
+ UUID: t.Final[UUIDParameterType] = UUIDParameterType()
+ 
+ 
++_DURATION_TOKEN_RE = re.compile(r"(\d+(?:\.\d+)?)\s*([a-zA-Z]+)")
++_DURATION_UNIT_SECONDS: dict[str, float] = {
++    "ms": 0.001,
++    "millisecond": 0.001,
++    "milliseconds": 0.001,
++    "s": 1.0,
++    "sec": 1.0,
++    "secs": 1.0,
++    "second": 1.0,
++    "seconds": 1.0,
++    "m": 60.0,
++    "min": 60.0,
++    "mins": 60.0,
++    "minute": 60.0,
++    "minutes": 60.0,
++    "h": 3600.0,
++    "hr": 3600.0,
++    "hrs": 3600.0,
++    "hour": 3600.0,
++    "hours": 3600.0,
++    "d": 86400.0,
++    "day": 86400.0,
++    "days": 86400.0,
++    "w": 604800.0,
++    "wk": 604800.0,
++    "wks": 604800.0,
++    "week": 604800.0,
++    "weeks": 604800.0,
++}
++
++
++class DurationParamType(ParamType[timedelta]):
++    """Convert human-readable duration strings into ``datetime.timedelta``."""
++
++    name = "duration"
++
++    def __init__(
++        self,
++        min_value: timedelta | None = None,
++        max_value: timedelta | None = None,
++        allow_negative: bool = False,
++    ) -> None:
++        self.min_value = min_value
++        self.max_value = max_value
++        self.allow_negative = allow_negative
++
++    def _validate_bounds(
++        self, td: timedelta, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        if not self.allow_negative and td < timedelta(0):
++            self.fail(f"{td} cannot be negative.", param, ctx)
++        if self.min_value is not None and td < self.min_value:
++            self.fail(f"{td} is smaller than minimum {self.min_value}.", param, ctx)
++        if self.max_value is not None and td > self.max_value:
++            self.fail(f"{td} is larger than maximum {self.max_value}.", param, ctx)
++        return td
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        if isinstance(value, timedelta):
++            return self._validate_bounds(value, param, ctx)
++
++        if not isinstance(value, str):
++            self.fail(f"{value!r} is not a valid duration.", param, ctx)
++
++        text = value.strip()
++        if not text:
++            self.fail(f"{value!r} is not a valid duration.", param, ctx)
++
++        sign = 1.0
++        if text[0] in "+-":
++            if text[0] == "-":
++                sign = -1.0
++            text = text[1:].strip()
++
++        if not text:
++            self.fail(f"{value!r} is not a valid duration.", param, ctx)
++
++        pos = 0
++        total_seconds = 0.0
++        matched = False
++        for match in _DURATION_TOKEN_RE.finditer(text):
++            if text[pos : match.start()].strip():
++                self.fail(f"{value!r} is not a valid duration.", param, ctx)
++            num_str, unit_str = match.group(1), match.group(2).lower()
++            multiplier = _DURATION_UNIT_SECONDS.get(unit_str)
++            if multiplier is None:
++                self.fail(f"Unknown duration unit {unit_str!r} in {value!r}.", param, ctx)
++            total_seconds += float(num_str) * multiplier
++            pos = match.end()
++            matched = True
++
++        if not matched or text[pos:].strip():
++            self.fail(f"{value!r} is not a valid duration.", param, ctx)
++
++        td = timedelta(seconds=sign * total_seconds)
++        return self._validate_bounds(td, param, ctx)
++
++
++Duration = DurationParamType
++DURATION: t.Final[DurationParamType] = DurationParamType()
++
++
+ class OptionHelpExtra(t.TypedDict, total=False):
+     envvars: tuple[str, ...]
+     default: str

@@ -1,0 +1,60 @@
+=== VARIANT: mutant_ignore-section-parameter ===
+REWARD: 0.75
+REGRESSION: 723/723 passed (rc=0)
+FEATURE: 3/4 passed (rc=1)
+
+--- REGRESSION OUTPUT ---
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 49%]
+........................................................................ [ 59%]
+........................................................................ [ 69%]
+........................................................................ [ 79%]
+........................................................................ [ 89%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+723 passed in 1.84s
+
+
+--- FEATURE OUTPUT ---
+.F..                                                                     [100%]
+================================== FAILURES ===================================
+________________ test_config_file_json_section_and_subcommands ________________
+
+runner = <click.testing.CliRunner object at 0x0000027B6EBAF5F0>
+tmp_path = WindowsPath('C:/Users/himan/AppData/Local/Temp/pytest-of-himan/pytest-17/test_config_file_json_section_0')
+
+    def test_config_file_json_section_and_subcommands(runner, tmp_path):
+        cfg = tmp_path / "pyproject.json"
+        cfg.write_text(
+            json.dumps({"tool": {"myapp": {"serve": {"workers": 4}}}}),
+            encoding="utf-8",
+        )
+    
+        @click.group()
+        @click.config_file_option(section="tool.myapp")
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--workers", type=int, default=1)
+        def serve(workers):
+            click.echo(f"workers={workers}")
+    
+        res = runner.invoke(cli, ["--config", str(cfg), "serve"])
+        assert res.exit_code == 0
+>       assert res.output.strip() == "workers=4"
+E       AssertionError: assert 'workers=1' == 'workers=4'
+E         
+E         - workers=4
+E         ?         ^
+E         + workers=1
+E         ?         ^
+
+tests\test_feature_toml_config_defaults.py:55: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_feature_toml_config_defaults.py::test_config_file_json_section_and_subcommands
+1 failed, 3 passed in 0.25s
+

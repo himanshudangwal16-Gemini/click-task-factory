@@ -1,0 +1,39 @@
+{
+  "task": "mutually-exclusive-options",
+  "nop": {
+    "variant": "nop",
+    "reward": 0.0,
+    "reg_passed": 760,
+    "reg_total": 760,
+    "feat_passed": 0,
+    "feat_total": 5
+  },
+  "oracle": {
+    "variant": "oracle",
+    "reward": 1.0,
+    "reg_passed": 760,
+    "reg_total": 760,
+    "feat_passed": 5,
+    "feat_total": 5
+  },
+  "mutants": [
+    {
+      "variant": "mutant_ignore-parameter-source",
+      "reward": 0.6,
+      "reg_passed": 760,
+      "reg_total": 760,
+      "feat_passed": 3,
+      "feat_total": 5,
+      "description": "Checks ctx.params truthiness instead of ParameterSource, breaking default values."
+    },
+    {
+      "variant": "mutant_skip-envvar-source",
+      "reward": 0.6,
+      "reg_passed": 760,
+      "reg_total": 760,
+      "feat_passed": 3,
+      "feat_total": 5,
+      "description": "Only checks COMMANDLINE source, ignoring ENVIRONMENT and DEFAULT_MAP conflicts."
+    }
+  ]
+}

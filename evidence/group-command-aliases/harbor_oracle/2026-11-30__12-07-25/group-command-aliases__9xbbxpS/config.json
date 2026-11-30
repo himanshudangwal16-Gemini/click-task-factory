@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\tasks\\group-command-aliases"
+    },
+    "trial_name": "group-command-aliases__9xbbxpS",
+    "trials_dir": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\evidence\\group-command-aliases\\harbor_oracle\\2026-11-30__12-07-25",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "424f785e-12e5-420b-bab9-3307a14b1e33"
+}

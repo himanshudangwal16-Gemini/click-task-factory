@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\evidence\\group-command-aliases\\harbor_nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\tasks\\group-command-aliases"
+        }
+    ]
+}

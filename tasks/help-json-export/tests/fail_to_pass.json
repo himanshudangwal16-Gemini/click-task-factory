@@ -1,0 +1,5 @@
+[
+  "tests/test_feature_help_json_export.py::test_help_json_option_command",
+  "tests/test_feature_help_json_export.py::test_help_json_option_group_recursive",
+  "tests/test_feature_help_json_export.py::test_help_json_callable_default_is_safe"
+]

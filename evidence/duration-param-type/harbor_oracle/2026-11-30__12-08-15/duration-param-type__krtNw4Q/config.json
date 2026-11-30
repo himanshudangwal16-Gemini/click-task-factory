@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\tasks\\duration-param-type"
+    },
+    "trial_name": "duration-param-type__krtNw4Q",
+    "trials_dir": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\evidence\\duration-param-type\\harbor_oracle\\2026-11-30__12-08-15",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "6e0322b7-994c-43c5-9e46-de2668df0cbc"
+}

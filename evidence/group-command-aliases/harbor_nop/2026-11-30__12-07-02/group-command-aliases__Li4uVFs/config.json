@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\tasks\\group-command-aliases"
+    },
+    "trial_name": "group-command-aliases__Li4uVFs",
+    "trials_dir": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\evidence\\group-command-aliases\\harbor_nop\\2026-11-30__12-07-02",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "a852048d-a382-45c1-bc5b-fab5a93b99c1"
+}

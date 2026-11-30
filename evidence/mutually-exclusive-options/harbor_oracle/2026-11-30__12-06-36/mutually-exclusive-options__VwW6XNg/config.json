@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\tasks\\mutually-exclusive-options"
+    },
+    "trial_name": "mutually-exclusive-options__VwW6XNg",
+    "trials_dir": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\evidence\\mutually-exclusive-options\\harbor_oracle\\2026-11-30__12-06-36",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "843442d3-00e6-4cff-914d-86e2af85ce82"
+}

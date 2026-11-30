@@ -1,0 +1,70 @@
+=== VARIANT: mutant_include-hidden-items ===
+REWARD: 0.333333
+REGRESSION: 76/76 passed (rc=0)
+FEATURE: 1/3 passed (rc=1)
+
+--- REGRESSION OUTPUT ---
+........................................................................ [ 94%]
+....                                                                     [100%]
+76 passed in 0.52s
+
+
+--- FEATURE OUTPUT ---
+FF.                                                                      [100%]
+================================== FAILURES ===================================
+________________________ test_help_json_option_command ________________________
+
+runner = <click.testing.CliRunner object at 0x0000024C8C8A3830>
+
+    def test_help_json_option_command(runner):
+        @click.command()
+        @click.help_json_option()
+        @click.option("--count", type=int, default=3, help="Number of items.")
+        @click.option("--secret", hidden=True)
+        @click.argument("target")
+        def cli(count, secret, target):
+            """Process TARGET."""
+    
+        res = runner.invoke(cli, ["--help-json"])
+        assert res.exit_code == 0
+        data = json.loads(res.output)
+        assert data["name"] == "cli"
+        assert data["help"] == "Process TARGET."
+        opt_names = [o["name"] for o in data["options"]]
+        assert "count" in opt_names
+>       assert "secret" not in opt_names
+E       AssertionError: assert 'secret' not in ['help_json', 'count', 'secret', '_click_default_help']
+
+tests\test_feature_help_json_export.py:21: AssertionError
+____________________ test_help_json_option_group_recursive ____________________
+
+runner = <click.testing.CliRunner object at 0x0000024C8C8CE630>
+
+    def test_help_json_option_group_recursive(runner):
+        @click.group()
+        @click.help_json_option()
+        def cli():
+            """Root CLI."""
+    
+        @cli.command()
+        @click.option("--verbose", is_flag=True)
+        def run(verbose):
+            """Run job."""
+    
+        @cli.command(hidden=True)
+        def internal():
+            """Hidden cmd."""
+    
+        res = runner.invoke(cli, ["--help-json"])
+        assert res.exit_code == 0
+        data = json.loads(res.output)
+        assert "run" in data["commands"]
+>       assert "internal" not in data["commands"]
+E       AssertionError: assert 'internal' not in {'internal': {'name': 'internal', 'help': 'Hidden cmd.', 'short_help': 'Hidden cmd.', 'epilog': None, ...}, 'run': {'name': 'run', 'help': 'Run job.', 'short_help': 'Run job.', 'epilog': None, ...}}
+
+tests\test_feature_help_json_export.py:45: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_feature_help_json_export.py::test_help_json_option_command
+FAILED tests/test_feature_help_json_export.py::test_help_json_option_group_recursive
+2 failed, 1 passed in 0.16s
+

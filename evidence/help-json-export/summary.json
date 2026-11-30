@@ -1,0 +1,39 @@
+{
+  "task": "help-json-export",
+  "nop": {
+    "variant": "nop",
+    "reward": 0.0,
+    "reg_passed": 76,
+    "reg_total": 76,
+    "feat_passed": 0,
+    "feat_total": 3
+  },
+  "oracle": {
+    "variant": "oracle",
+    "reward": 1.0,
+    "reg_passed": 76,
+    "reg_total": 76,
+    "feat_passed": 3,
+    "feat_total": 3
+  },
+  "mutants": [
+    {
+      "variant": "mutant_include-hidden-items",
+      "reward": 0.333333,
+      "reg_passed": 76,
+      "reg_total": 76,
+      "feat_passed": 1,
+      "feat_total": 3,
+      "description": "Includes hidden options and hidden subcommands in to_help_dict."
+    },
+    {
+      "variant": "mutant_crash-on-callable-default",
+      "reward": 0.666667,
+      "reg_passed": 76,
+      "reg_total": 76,
+      "feat_passed": 2,
+      "feat_total": 3,
+      "description": "Passes callable defaults straight into json.dumps without sanitization."
+    }
+  ]
+}

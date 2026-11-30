@@ -1,0 +1,39 @@
+{
+  "task": "duration-param-type",
+  "nop": {
+    "variant": "nop",
+    "reward": 0.0,
+    "reg_passed": 33,
+    "reg_total": 33,
+    "feat_passed": 0,
+    "feat_total": 4
+  },
+  "oracle": {
+    "variant": "oracle",
+    "reward": 1.0,
+    "reg_passed": 33,
+    "reg_total": 33,
+    "feat_passed": 4,
+    "feat_total": 4
+  },
+  "mutants": [
+    {
+      "variant": "mutant_allow-negative-always",
+      "reward": 0.75,
+      "reg_passed": 33,
+      "reg_total": 33,
+      "feat_passed": 3,
+      "feat_total": 4,
+      "description": "Ignores allow_negative=False and allows negative durations."
+    },
+    {
+      "variant": "mutant_ignore-trailing-garbage",
+      "reward": 0.75,
+      "reg_passed": 33,
+      "reg_total": 33,
+      "feat_passed": 3,
+      "feat_total": 4,
+      "description": "Accepts strings with trailing invalid tokens like '10s xyz'."
+    }
+  ]
+}

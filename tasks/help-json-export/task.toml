@@ -1,0 +1,25 @@
+schema_version = "1.4"
+
+[task]
+name = "click-factory/help-json-export"
+description = "Export recursive structured CLI help metadata as JSON."
+
+[metadata]
+repository = "https://github.com/pallets/click"
+tag = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+category = "introspection"
+difficulty = "medium"
+tags = ["click", "help", "json", "introspection"]
+
+[agent]
+timeout_sec = 600.0
+
+[verifier]
+timeout_sec = 300.0
+
+[environment]
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096

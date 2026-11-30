@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\tasks\\help-json-export"
+    },
+    "trial_name": "help-json-export__q3Mvk6S",
+    "trials_dir": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\evidence\\help-json-export\\harbor_oracle\\2026-11-30__12-09-10",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "3eecc091-893b-4471-ad1a-bfe39066c65f"
+}

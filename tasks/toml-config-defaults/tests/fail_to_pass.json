@@ -1,0 +1,6 @@
+[
+  "tests/test_feature_toml_config_defaults.py::test_config_file_toml_and_precedence",
+  "tests/test_feature_toml_config_defaults.py::test_config_file_json_section_and_subcommands",
+  "tests/test_feature_toml_config_defaults.py::test_config_file_invalid_format_and_syntax",
+  "tests/test_feature_toml_config_defaults.py::test_config_file_is_eager_before_other_callbacks"
+]

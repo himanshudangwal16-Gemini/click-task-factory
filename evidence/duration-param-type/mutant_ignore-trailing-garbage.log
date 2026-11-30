@@ -1,0 +1,38 @@
+=== VARIANT: mutant_ignore-trailing-garbage ===
+REWARD: 0.75
+REGRESSION: 33/33 passed (rc=0)
+FEATURE: 3/4 passed (rc=1)
+
+--- REGRESSION OUTPUT ---
+.................................                                        [100%]
+33 passed in 0.35s
+
+
+--- FEATURE OUTPUT ---
+...F                                                                     [100%]
+================================== FAILURES ===================================
+__________________ test_duration_allow_negative_and_invalid ___________________
+
+runner = <click.testing.CliRunner object at 0x0000026767F53E30>
+
+    def test_duration_allow_negative_and_invalid(runner):
+        @click.command()
+        @click.option("--offset", type=click.Duration(allow_negative=True))
+        def cmd(offset):
+            click.echo(f"{int(offset.total_seconds())}")
+    
+        res_neg = runner.invoke(cmd, ["--offset", "-2m30s"])
+        assert res_neg.exit_code == 0
+        assert res_neg.output.strip() == "-150"
+    
+        for bad in ["", "42", "10lightyears", "10s xyz"]:
+            res_bad = runner.invoke(cmd, ["--offset", bad])
+>           assert res_bad.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests\test_feature_duration_param_type.py:66: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_feature_duration_param_type.py::test_duration_allow_negative_and_invalid
+1 failed, 3 passed in 0.20s
+

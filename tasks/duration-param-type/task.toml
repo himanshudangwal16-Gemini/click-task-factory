@@ -1,0 +1,25 @@
+schema_version = "1.4"
+
+[task]
+name = "click-factory/duration-param-type"
+description = "Parse human-readable duration strings into datetime.timedelta with bounds."
+
+[metadata]
+repository = "https://github.com/pallets/click"
+tag = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+category = "parameter-types"
+difficulty = "medium"
+tags = ["click", "types", "timedelta", "parsing"]
+
+[agent]
+timeout_sec = 600.0
+
+[verifier]
+timeout_sec = 300.0
+
+[environment]
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096

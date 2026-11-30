@@ -1,0 +1,67 @@
+=== VARIANT: mutant_skip-envvar-source ===
+REWARD: 0.6
+REGRESSION: 760/760 passed (rc=0)
+FEATURE: 3/5 passed (rc=1)
+
+--- REGRESSION OUTPUT ---
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 47%]
+........................................................................ [ 56%]
+........................................................................ [ 66%]
+........................................................................ [ 75%]
+........................................................................ [ 85%]
+........................................................................ [ 94%]
+........................................                                 [100%]
+760 passed in 1.68s
+
+
+--- FEATURE OUTPUT ---
+...FF                                                                    [100%]
+================================== FAILURES ===================================
+_____________________ test_mutually_exclusive_with_envvar _____________________
+
+runner = <click.testing.CliRunner object at 0x0000021F71471610>
+
+    def test_mutually_exclusive_with_envvar(runner):
+        @click.command()
+        @click.option("--token", envvar="APP_TOKEN", mutually_exclusive=["keyfile"])
+        @click.option("--keyfile")
+        def cmd(token, keyfile):
+            click.echo("ok")
+    
+        res_env_only = runner.invoke(cmd, [], env={"APP_TOKEN": "secret"})
+        assert res_env_only.exit_code == 0
+    
+        res_conflict = runner.invoke(
+            cmd, ["--keyfile", "id.pem"], env={"APP_TOKEN": "secret"}
+        )
+>       assert res_conflict.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests\test_feature_mutually_exclusive_options.py:67: AssertionError
+__________________ test_mutually_exclusive_with_default_map ___________________
+
+runner = <click.testing.CliRunner object at 0x0000021F71473EC0>
+
+    def test_mutually_exclusive_with_default_map(runner):
+        @click.command()
+        @click.option("--a", mutually_exclusive=["b"])
+        @click.option("--b")
+        def cmd(a, b):
+            click.echo("ok")
+    
+        res = runner.invoke(cmd, ["--b", "2"], default_map={"a": "1"})
+>       assert res.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests\test_feature_mutually_exclusive_options.py:79: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_with_envvar
+FAILED tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_with_default_map
+2 failed, 3 passed in 0.23s
+

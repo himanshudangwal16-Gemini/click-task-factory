@@ -1,0 +1,54 @@
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1384,6 +1384,31 @@
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            _explicit_sources = {
++                ParameterSource.COMMANDLINE,
++                ParameterSource.ENVIRONMENT,
++                ParameterSource.DEFAULT_MAP,
++            }
++            _provided_names = {
++                p.name
++                for p in self.get_params(ctx)
++                if p.name is not None
++                and ctx.get_parameter_source(p.name) in _explicit_sources
++            }
++            for p in self.get_params(ctx):
++                if (
++                    isinstance(p, Option)
++                    and p.name in _provided_names
++                    and p.mutually_exclusive
++                ):
++                    for other in p.mutually_exclusive:
++                        if other != p.name and other in _provided_names:
++                            raise UsageError(
++                                f"Illegal usage: option {p.name!r} is mutually exclusive with {other!r}.",
++                                ctx=ctx,
++                            )
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -2979,6 +3004,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    mutually_exclusive: list[str]
+ 
+     def __init__(
+         self,
+@@ -2999,8 +3025,10 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        mutually_exclusive: cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        self.mutually_exclusive = list(mutually_exclusive) if mutually_exclusive else []
+         super().__init__(
+             param_decls,
+             type=type,

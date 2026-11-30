@@ -1,0 +1,37 @@
+=== VARIANT: mutant_crash-on-callable-default ===
+REWARD: 0.666667
+REGRESSION: 76/76 passed (rc=0)
+FEATURE: 2/3 passed (rc=1)
+
+--- REGRESSION OUTPUT ---
+........................................................................ [ 94%]
+....                                                                     [100%]
+76 passed in 0.44s
+
+
+--- FEATURE OUTPUT ---
+..F                                                                      [100%]
+================================== FAILURES ===================================
+___________________ test_help_json_callable_default_is_safe ___________________
+
+runner = <click.testing.CliRunner object at 0x0000018BCB100560>
+
+    def test_help_json_callable_default_is_safe(runner):
+        @click.command()
+        @click.help_json_option()
+        @click.option("--token", default=lambda: "dyn")
+        def cli(token):
+            pass
+    
+        res = runner.invoke(cli, ["--help-json"])
+        assert res.exit_code == 0
+        data = json.loads(res.output)
+        token_opt = next(o for o in data["options"] if o["name"] == "token")
+>       assert token_opt["default"] is None
+E       AssertionError: assert '<function test_help_json_callable_default_is_safe.<locals>.<lambda> at 0x0000018BCB128EA0>' is None
+
+tests\test_feature_help_json_export.py:60: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_feature_help_json_export.py::test_help_json_callable_default_is_safe
+1 failed, 2 passed in 0.17s
+

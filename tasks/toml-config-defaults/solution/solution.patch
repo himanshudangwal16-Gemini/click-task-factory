@@ -1,0 +1,119 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -17,6 +17,7 @@
+ from .core import ParameterSource as ParameterSource
+ from .decorators import argument as argument
+ from .decorators import command as command
++from .decorators import config_file_option as config_file_option
+ from .decorators import confirmation_option as confirmation_option
+ from .decorators import custom_version_option as custom_version_option
+ from .decorators import group as group
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -623,3 +623,104 @@
+     kwargs.setdefault("callback", show_help)
+ 
+     return option(*param_decls, **kwargs)
++
++
++def _deep_merge_dicts(
++    base: dict[str, t.Any], updates: dict[str, t.Any]
++) -> dict[str, t.Any]:
++    merged = dict(base)
++    for key, val in updates.items():
++        if isinstance(val, dict) and isinstance(merged.get(key), dict):
++            merged[key] = _deep_merge_dicts(merged[key], val)
++        else:
++            merged[key] = val
++    return merged
++
++
++def config_file_option(
++    *param_decls: str,
++    section: str | None = None,
++    **kwargs: t.Any,
++) -> t.Callable[[FC], FC]:
++    """Pre-configured ``--config`` option that loads TOML/JSON into ``ctx.default_map``."""
++    from .exceptions import BadParameter
++    from .types import Path as ClickPath
++
++    def load_config(ctx: Context, param: Parameter, value: t.Any) -> None:
++        if value is None or ctx.resilient_parsing:
++            return
++
++        import json
++        import tomllib
++        from pathlib import Path as _FsPath
++
++        path = _FsPath(value)
++        suffix = path.suffix.lower()
++        raw_text = path.read_text(encoding="utf-8")
++
++        if suffix == ".toml":
++            try:
++                data: t.Any = tomllib.loads(raw_text)
++            except tomllib.TOMLDecodeError as exc:
++                raise BadParameter(
++                    f"Invalid TOML config file {str(path)!r}: {exc}",
++                    ctx=ctx,
++                    param=param,
++                ) from exc
++        elif suffix == ".json":
++            try:
++                data = json.loads(raw_text)
++            except json.JSONDecodeError as exc:
++                raise BadParameter(
++                    f"Invalid JSON config file {str(path)!r}: {exc}",
++                    ctx=ctx,
++                    param=param,
++                ) from exc
++        else:
++            raise BadParameter(
++                f"Unsupported config file format {suffix!r}. Expected .toml or .json.",
++                ctx=ctx,
++                param=param,
++            )
++
++        if not isinstance(data, dict):
++            raise BadParameter(
++                "Config file root must be a mapping.", ctx=ctx, param=param
++            )
++
++        if section:
++            current: t.Any = data
++            for part in section.split("."):
++                if not isinstance(current, dict):
++                    raise BadParameter(
++                        f"Config section {section!r} is not a mapping.",
++                        ctx=ctx,
++                        param=param,
++                    )
++                if part not in current:
++                    current = {}
++                    break
++                current = current[part]
++            if not isinstance(current, dict):
++                raise BadParameter(
++                    f"Config section {section!r} must be a mapping.",
++                    ctx=ctx,
++                    param=param,
++                )
++            data = current
++
++        existing = dict(ctx.default_map) if ctx.default_map else {}
++        ctx.default_map = _deep_merge_dicts(existing, data)
++
++    if not param_decls:
++        param_decls = ("--config",)
++
++    kwargs.setdefault(
++        "type", ClickPath(exists=True, dir_okay=False, readable=True)
++    )
++    kwargs.setdefault("expose_value", False)
++    kwargs.setdefault("is_eager", True)
++    kwargs.setdefault("help", _("Read option defaults from a TOML or JSON config file."))
++    kwargs.setdefault("callback", load_config)
++
++    return option(*param_decls, **kwargs)

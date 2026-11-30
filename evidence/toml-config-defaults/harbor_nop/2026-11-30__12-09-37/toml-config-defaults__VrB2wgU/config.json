@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\tasks\\toml-config-defaults"
+    },
+    "trial_name": "toml-config-defaults__VrB2wgU",
+    "trials_dir": "C:\\Users\\himan\\.gemini\\antigravity\\scratch\\click-task-factory\\evidence\\toml-config-defaults\\harbor_nop\\2026-11-30__12-09-37",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "ae567208-1372-408d-80fe-e451794b4933"
+}

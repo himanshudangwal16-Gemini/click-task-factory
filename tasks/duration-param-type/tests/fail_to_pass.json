@@ -1,0 +1,6 @@
+[
+  "tests/test_feature_duration_param_type.py::test_duration_basic_and_composite",
+  "tests/test_feature_duration_param_type.py::test_duration_milliseconds_and_fractional",
+  "tests/test_feature_duration_param_type.py::test_duration_bounds_and_negative",
+  "tests/test_feature_duration_param_type.py::test_duration_allow_negative_and_invalid"
+]

@@ -1,0 +1,62 @@
+=== VARIANT: mutant_ignore-parameter-source ===
+REWARD: 0.6
+REGRESSION: 760/760 passed (rc=0)
+FEATURE: 3/5 passed (rc=1)
+
+--- REGRESSION OUTPUT ---
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 47%]
+........................................................................ [ 56%]
+........................................................................ [ 66%]
+........................................................................ [ 75%]
+........................................................................ [ 85%]
+........................................................................ [ 94%]
+........................................                                 [100%]
+760 passed in 1.88s
+
+
+--- FEATURE OUTPUT ---
+FF...                                                                    [100%]
+================================== FAILURES ===================================
+____________________ test_mutually_exclusive_cli_conflict _____________________
+
+runner = <click.testing.CliRunner object at 0x000002A8F6FF35C0>
+
+    def test_mutually_exclusive_cli_conflict(runner):
+        @click.command()
+        @click.option("--json", "as_json", is_flag=True, mutually_exclusive=["as_yaml"])
+        @click.option("--yaml", "as_yaml", is_flag=True, mutually_exclusive=["as_json"])
+        def cmd(as_json, as_yaml):
+            click.echo(f"{as_json},{as_yaml}")
+    
+        res_ok = runner.invoke(cmd, ["--json"])
+>       assert res_ok.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests\test_feature_mutually_exclusive_options.py:12: AssertionError
+______________ test_mutually_exclusive_defaults_do_not_conflict _______________
+
+runner = <click.testing.CliRunner object at 0x000002A8F6FF3260>
+
+    def test_mutually_exclusive_defaults_do_not_conflict(runner):
+        @click.command()
+        @click.option("--host", default="localhost", mutually_exclusive=["socket"])
+        @click.option("--socket", default="/tmp/app.sock")
+        def cmd(host, socket):
+            click.echo(f"{host}|{socket}")
+    
+        res_default = runner.invoke(cmd, [])
+>       assert res_default.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests\test_feature_mutually_exclusive_options.py:30: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_cli_conflict
+FAILED tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_defaults_do_not_conflict
+2 failed, 3 passed in 0.25s
+

@@ -1,0 +1,125 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -20,6 +20,7 @@
+ from .decorators import confirmation_option as confirmation_option
+ from .decorators import custom_version_option as custom_version_option
+ from .decorators import group as group
++from .decorators import help_json_option as help_json_option
+ from .decorators import help_option as help_option
+ from .decorators import make_pass_decorator as make_pass_decorator
+ from .decorators import option as option
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1088,6 +1088,61 @@
+             "deprecated": self.deprecated,
+         }
+ 
++    def to_help_dict(self, ctx: Context) -> dict[str, t.Any]:
++        def _safe_default(val: t.Any) -> t.Any:
++            if val is UNSET or callable(val):
++                return None
++            if isinstance(val, tuple):
++                return [_safe_default(v) for v in val]
++            if isinstance(val, (str, int, float, bool)) or val is None:
++                return val
++            if isinstance(val, list):
++                return [_safe_default(v) for v in val]
++            if isinstance(val, dict):
++                return {str(k): _safe_default(v) for k, v in val.items()}
++            return str(val)
++
++        options: list[dict[str, t.Any]] = []
++        arguments: list[dict[str, t.Any]] = []
++        for param in self.get_params(ctx):
++            if isinstance(param, Option):
++                if param.hidden:
++                    continue
++                options.append(
++                    {
++                        "name": param.name,
++                        "opts": list(param.opts),
++                        "secondary_opts": list(param.secondary_opts),
++                        "type": param.type.name,
++                        "required": param.required,
++                        "default": _safe_default(param.default),
++                        "is_flag": param.is_flag,
++                        "multiple": param.multiple,
++                        "count": param.count,
++                        "envvar": param.envvar,
++                        "help": param.help,
++                    }
++                )
++            elif isinstance(param, Argument):
++                arguments.append(
++                    {
++                        "name": param.name,
++                        "type": param.type.name,
++                        "required": param.required,
++                        "nargs": param.nargs,
++                        "default": _safe_default(param.default),
++                    }
++                )
++        return {
++            "name": ctx.info_name or self.name,
++            "help": self.help,
++            "short_help": self.get_short_help_str(),
++            "epilog": self.epilog,
++            "deprecated": self.deprecated,
++            "options": options,
++            "arguments": arguments,
++        }
++
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+ 
+@@ -1799,6 +1854,19 @@
+ 
+         info_dict.update(commands=commands, chain=self.chain)
+         return info_dict
++
++    def to_help_dict(self, ctx: Context) -> dict[str, t.Any]:
++        help_dict = super().to_help_dict(ctx)
++        commands: dict[str, dict[str, t.Any]] = {}
++        for name in self.list_commands(ctx):
++            command = self.get_command(ctx, name)
++            if command is None or command.hidden:
++                continue
++            sub_ctx = ctx._make_sub_context(command)
++            with sub_ctx.scope(cleanup=False):
++                commands[name] = command.to_help_dict(sub_ctx)
++        help_dict["commands"] = commands
++        return help_dict
+ 
+     def add_command(self, cmd: Command, name: str | None = None) -> None:
+         """Registers another :class:`Command` with this group.  If the name
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -623,3 +623,25 @@
+     kwargs.setdefault("callback", show_help)
+ 
+     return option(*param_decls, **kwargs)
++
++
++def help_json_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]:
++    """Pre-configured ``--help-json`` option that prints structured JSON help and exits."""
++
++    def show_help_json(ctx: Context, param: Parameter, value: bool) -> None:
++        if value and not ctx.resilient_parsing:
++            import json
++
++            echo(json.dumps(ctx.command.to_help_dict(ctx), indent=2), color=ctx.color)
++            ctx.exit()
++
++    if not param_decls:
++        param_decls = ("--help-json",)
++
++    kwargs.setdefault("is_flag", True)
++    kwargs.setdefault("expose_value", False)
++    kwargs.setdefault("is_eager", True)
++    kwargs.setdefault("help", _("Show help as JSON and exit."))
++    kwargs.setdefault("callback", show_help_json)
++
++    return option(*param_decls, **kwargs)

@@ -1,0 +1,37 @@
+=== VARIANT: mutant_no-collision-check ===
+REWARD: 0.75
+REGRESSION: 179/179 passed (rc=0)
+FEATURE: 3/4 passed (rc=1)
+
+--- REGRESSION OUTPUT ---
+........................................................................ [ 40%]
+........................................................................ [ 80%]
+...................................                                      [100%]
+179 passed in 0.47s
+
+
+--- FEATURE OUTPUT ---
+..F.                                                                     [100%]
+================================== FAILURES ===================================
+______________________ test_group_alias_collision_raises ______________________
+
+runner = <click.testing.CliRunner object at 0x0000028048972D20>
+
+    def test_group_alias_collision_raises(runner):
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command(aliases=["s"])
+        def status():
+            pass
+    
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_feature_group_command_aliases.py:52: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_feature_group_command_aliases.py::test_group_alias_collision_raises
+1 failed, 3 passed in 0.16s
+

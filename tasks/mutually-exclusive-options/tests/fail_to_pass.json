@@ -1,0 +1,7 @@
+[
+  "tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_cli_conflict",
+  "tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_defaults_do_not_conflict",
+  "tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_asymmetric_declaration",
+  "tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_with_envvar",
+  "tests/test_feature_mutually_exclusive_options.py::test_mutually_exclusive_with_default_map"
+]

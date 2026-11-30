@@ -1,0 +1,55 @@
+=== VARIANT: mutant_not-eager-option ===
+REWARD: 0.75
+REGRESSION: 723/723 passed (rc=0)
+FEATURE: 3/4 passed (rc=1)
+
+--- REGRESSION OUTPUT ---
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 49%]
+........................................................................ [ 59%]
+........................................................................ [ 69%]
+........................................................................ [ 79%]
+........................................................................ [ 89%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+723 passed in 1.63s
+
+
+--- FEATURE OUTPUT ---
+...F                                                                     [100%]
+================================== FAILURES ===================================
+______________ test_config_file_is_eager_before_other_callbacks _______________
+
+runner = <click.testing.CliRunner object at 0x000001DA35B92F30>
+tmp_path = WindowsPath('C:/Users/himan/AppData/Local/Temp/pytest-of-himan/pytest-16/test_config_file_is_eager_befo0')
+
+    def test_config_file_is_eager_before_other_callbacks(runner, tmp_path):
+        cfg = tmp_path / "eager.toml"
+        cfg.write_text('host = "from-cfg"\n', encoding="utf-8")
+    
+        def inspect_default(ctx, param, value):
+            if value:
+                click.echo(f"seen={ctx.lookup_default('host')}")
+            return value
+    
+        @click.command()
+        @click.option("--check", is_flag=True, callback=inspect_default)
+        @click.config_file_option()
+        @click.option("--host", default="fallback")
+        def cli(check, host):
+            pass
+    
+        res = runner.invoke(cli, ["--check", "--config", str(cfg)])
+        assert res.exit_code == 0
+>       assert "seen=from-cfg" in res.output
+E       AssertionError: assert 'seen=from-cfg' in 'seen=None\n'
+E        +  where 'seen=None\n' = <Result okay>.output
+
+tests\test_feature_toml_config_defaults.py:93: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_feature_toml_config_defaults.py::test_config_file_is_eager_before_other_callbacks
+1 failed, 3 passed in 0.27s
+

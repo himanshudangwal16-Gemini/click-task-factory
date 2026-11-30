@@ -1,0 +1,47 @@
+=== VARIANT: mutant_allow-negative-always ===
+REWARD: 0.75
+REGRESSION: 33/33 passed (rc=0)
+FEATURE: 3/4 passed (rc=1)
+
+--- REGRESSION OUTPUT ---
+.................................                                        [100%]
+33 passed in 0.33s
+
+
+--- FEATURE OUTPUT ---
+..F.                                                                     [100%]
+================================== FAILURES ===================================
+______________________ test_duration_bounds_and_negative ______________________
+
+runner = <click.testing.CliRunner object at 0x0000022EF80DA660>
+
+    def test_duration_bounds_and_negative(runner):
+        @click.command()
+        @click.option(
+            "--ttl",
+            type=click.Duration(min_value=timedelta(seconds=10), max_value=timedelta(minutes=5)),
+        )
+        def cmd(ttl):
+            click.echo("ok")
+    
+        assert runner.invoke(cmd, ["--ttl", "5s"]).exit_code == 2
+        assert runner.invoke(cmd, ["--ttl", "10m"]).exit_code == 2
+        assert runner.invoke(cmd, ["--ttl", "-5s"]).exit_code == 2
+        assert runner.invoke(cmd, ["--ttl", "60s"]).exit_code == 0
+    
+        @click.command()
+        @click.option("--ttl", type=click.DURATION)
+        def cmd_default(ttl):
+            click.echo("ok")
+    
+>       assert runner.invoke(cmd_default, ["--ttl", "-5s"]).exit_code == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+E        +    where <Result okay> = invoke(<Command cmd-default>, ['--ttl', '-5s'])
+E        +      where invoke = <click.testing.CliRunner object at 0x0000022EF80DA660>.invoke
+
+tests\test_feature_duration_param_type.py:51: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_feature_duration_param_type.py::test_duration_bounds_and_negative
+1 failed, 3 passed in 0.18s
+

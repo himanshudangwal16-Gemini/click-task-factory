@@ -1,0 +1,6 @@
+[
+  "tests/test_feature_group_command_aliases.py::test_group_command_alias_invocation",
+  "tests/test_feature_group_command_aliases.py::test_group_alias_help_formatting",
+  "tests/test_feature_group_command_aliases.py::test_group_alias_collision_raises",
+  "tests/test_feature_group_command_aliases.py::test_nested_group_aliases"
+]
